@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button"
 
 // Assuming TData will have these properties, similar to MarketWithPlatform
 interface FilterableTData {
+  _id: string; // Assuming all data will have an _id for identification
   totalVolume?: number | null;
   liquidity?: number | null;
   endDate?: number | null; // Changed to number to match MarketWithPlatform (Unix timestamp in ms)
@@ -40,6 +41,7 @@ interface DataTableProps<TData extends FilterableTData, TValue> {
   volumeRangeFilter?: [number, number];
   liquidityRangeFilter?: [number, number];
   endDateFilter?: Date; // Added for end date filtering
+  onSelectionChange?: (selectedRows: TData[]) => void; // New callback prop
 }
 
 export function MarketDataTable<TData extends FilterableTData, TValue>({
@@ -49,6 +51,7 @@ export function MarketDataTable<TData extends FilterableTData, TValue>({
   volumeRangeFilter,
   liquidityRangeFilter,
   endDateFilter, // Added prop
+  onSelectionChange, // Destructure new prop
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
@@ -115,6 +118,7 @@ export function MarketDataTable<TData extends FilterableTData, TValue>({
     onGlobalFilterChange: setGlobalFilter, 
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
+    enableRowSelection: true, // Ensure row selection is enabled
     state: {
       sorting,
       columnFilters,
@@ -123,6 +127,16 @@ export function MarketDataTable<TData extends FilterableTData, TValue>({
       rowSelection,
     },
   })
+
+  // Effect to call onSelectionChange when selection changes
+  React.useEffect(() => {
+    if (table && onSelectionChange) { // Add guard for table instance
+      const selectedRowsData = table.getSelectedRowModel().rows.map(row => row.original);
+      onSelectionChange(selectedRowsData);
+    }
+    // table.getSelectedRowModel() might change reference, so include it if it causes issues.
+    // For now, rowSelection is the primary dependency indicating a change in selection state.
+  }, [rowSelection, table, onSelectionChange]);
 
   const tableContainerStyles = "bg-white border-4 border-black shadow-[8px_8px_0px_0px_#000] rounded-lg p-1 dark:bg-gray-800 dark:border-black dark:shadow-[8px_8px_0px_0px_#000]"
   const buttonStyles = "font-bold text-black bg-yellow-300 hover:bg-yellow-400 border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] active:shadow-[1px_1px_0px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] dark:text-black dark:hover:bg-yellow-500"
@@ -155,7 +169,7 @@ export function MarketDataTable<TData extends FilterableTData, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
-                  className="border-b border-gray-300 dark:border-gray-700 hover:bg-yellow-100 dark:hover:bg-yellow-700/30"
+                  className="border-b border-gray-300 dark:border-gray-700 hover:bg-yellow-200 dark:hover:bg-yellow-500/30"
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id} className="px-4 py-3 border-r border-gray-200 last:border-r-0 dark:border-gray-600">
@@ -187,7 +201,7 @@ export function MarketDataTable<TData extends FilterableTData, TValue>({
           {table.getFilteredRowModel().rows.length} row(s) selected.
         </div>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
@@ -196,7 +210,7 @@ export function MarketDataTable<TData extends FilterableTData, TValue>({
           Previous
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
