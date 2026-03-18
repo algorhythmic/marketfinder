@@ -4,11 +4,10 @@ import {
   Home,
   Search,
   Bell,
-  Users,
+  AlertTriangle,
   ChevronUp,
   User2,
-  Bot,
-  ChartColumnIncreasing, // Added new icon
+  ChartColumnIncreasing,
 } from "lucide-react"
 
 import {
@@ -44,22 +43,16 @@ const items = [
     view: "markets",
   },
   {
-    title: "Market Groups",
-    url: "#",
-    icon: Users,
-    view: "groups",
-  },
-  {
-    title: "Arbitrage",
+    title: "Trending",
     url: "#",
     icon: TrendingUp,
-    view: "arbitrage",
+    view: "topics",
   },
   {
-    title: "Automation",
+    title: "Anomalies",
     url: "#",
-    icon: Bot,
-    view: "automation",
+    icon: AlertTriangle,
+    view: "anomalies",
   },
   {
     title: "Alerts",

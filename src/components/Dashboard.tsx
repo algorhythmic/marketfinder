@@ -3,22 +3,20 @@ import { SidebarProvider, SidebarInset } from "./ui/sidebar"
 import { NeobrutalistSidebar } from "./NeobrutalistSidebar"
 import { DashboardOverview } from "./DashboardOverview"
 import { MarketsView } from "./MarketsView"
-import { ArbitrageView } from "./ArbitrageView"
-import { MarketGroupsView } from "./MarketGroupsView"
+import { AnomalyFeedView } from "./AnomalyFeedView"
+import { TrendingTopicsView } from "./TrendingTopicsView"
 import { AlertsView } from "./AlertsView"
 import { SettingsView } from "./SettingsView";
-import { AutomationView } from "./AutomationView"; // Added AutomationView import
 import { ThemeToggle } from "./ThemeToggle"
 import { SignOutButton } from "../SignOutButton"
 
 const viewTitles: { [key: string]: string } = {
   dashboard: "Dashboard",
   markets: "Markets",
-  arbitrage: "Arbitrage",
-  groups: "Market Groups",
+  topics: "Trending Topics",
+  anomalies: "Anomalies",
   alerts: "Alerts",
   settings: "Settings",
-  automation: "Automation",
 };
 
 export function Dashboard() {
@@ -30,16 +28,14 @@ export function Dashboard() {
         return <DashboardOverview />
       case "markets":
         return <MarketsView />
-      case "arbitrage":
-        return <ArbitrageView />
-      case "groups":
-        return <MarketGroupsView />
+      case "topics":
+        return <TrendingTopicsView />
+      case "anomalies":
+        return <AnomalyFeedView />
       case "alerts":
         return <AlertsView />
       case "settings":
         return <SettingsView />;
-      case "automation": // Added case for AutomationView
-        return <AutomationView />;
       default:
         return <DashboardOverview />
     }

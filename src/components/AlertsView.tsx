@@ -72,13 +72,13 @@ export function AlertsView() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center space-x-2 mb-1">
                   <span className="text-lg">
-                    {alert.type === "arbitrage" ? "💰" :
+                    {alert.type === "anomaly" ? "⚠️" :
                      alert.type === "price_change" ? "📈" :
                      "🔔"}
                   </span>
                   <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{alert.title}</h3>
                   <span className={`px-2 py-1 rounded border-2 border-black text-xs font-bold uppercase tracking-wider ${
-                    alert.type === "arbitrage" ? "bg-green-300 text-green-800 dark:bg-green-700 dark:text-green-200 dark:border-black" :
+                    alert.type === "anomaly" ? "bg-orange-300 text-orange-800 dark:bg-orange-700 dark:text-orange-200 dark:border-black" :
                     alert.type === "price_change" ? "bg-blue-300 text-blue-800 dark:bg-blue-700 dark:text-blue-200 dark:border-black" :
                     "bg-gray-300 text-gray-800 dark:bg-gray-600 dark:text-gray-200 dark:border-black"
                   }`}>

@@ -1,4 +1,3 @@
-// src/components/marketdatatable.tsx
 "use client"
 
 import * as React from "react"
@@ -22,40 +21,26 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table" 
+} from "@/components/ui/table"
 
 import { Button } from "@/components/ui/button"
 
-// Assuming TData will have these properties, similar to MarketWithPlatform
-interface FilterableTData {
-  _id: string; // Assuming all data will have an _id for identification
-  totalVolume?: number | null;
-  liquidity?: number | null;
-  endDate?: number | null; // Changed to number to match MarketWithPlatform (Unix timestamp in ms)
-}
-
-interface DataTableProps<TData extends FilterableTData, TValue> {
+interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
-  externalGlobalFilter?: string 
-  volumeRangeFilter?: [number, number];
-  liquidityRangeFilter?: [number, number];
-  endDateFilter?: Date; // Added for end date filtering
-  onSelectionChange?: (selectedRows: TData[]) => void; // New callback prop
+  externalGlobalFilter?: string
+  onSelectionChange?: (selectedRows: TData[]) => void;
 }
 
-export function MarketDataTable<TData extends FilterableTData, TValue>({
+export function MarketDataTable<TData, TValue>({
   columns,
   data,
   externalGlobalFilter,
-  volumeRangeFilter,
-  liquidityRangeFilter,
-  endDateFilter, // Added prop
-  onSelectionChange, // Destructure new prop
+  onSelectionChange,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
-  const [globalFilter, setGlobalFilter] = React.useState("") 
+  const [globalFilter, setGlobalFilter] = React.useState("")
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
   const [rowSelection, setRowSelection] = React.useState({})
 
@@ -65,77 +50,33 @@ export function MarketDataTable<TData extends FilterableTData, TValue>({
     }
   }, [externalGlobalFilter]);
 
-  const processedData = React.useMemo(() => {
-    let filtered = data;
-
-    if (volumeRangeFilter) {
-      const [minVol, maxVol] = volumeRangeFilter;
-      filtered = filtered.filter(item => {
-        const volume = item.totalVolume ?? 0;
-        return volume >= minVol && volume <= maxVol;
-      });
-    }
-
-    if (liquidityRangeFilter) {
-      const [minLiq, maxLiq] = liquidityRangeFilter;
-      filtered = filtered.filter(item => {
-        const liquidity = item.liquidity ?? 0;
-        return liquidity >= minLiq && liquidity <= maxLiq;
-      });
-    }
-
-    if (endDateFilter) {
-      // Set the time of endDateFilter to the end of the day to include all markets ending on that day
-      const filterDateEnd = new Date(endDateFilter);
-      filterDateEnd.setHours(23, 59, 59, 999);
-
-      filtered = filtered.filter(item => {
-        if (item.endDate === undefined || item.endDate === null) return false; // Exclude if no end date
-        try {
-          // Assuming item.endDate is a Unix timestamp in milliseconds
-          const itemEndDate = new Date(item.endDate);
-          return itemEndDate <= filterDateEnd;
-        } catch (e) {
-          // This catch might be less relevant if item.endDate is strictly a number
-          console.error("Error creating Date from item.endDate:", item.endDate, e);
-          return false; // Exclude if date creation fails
-        }
-      });
-    }
-
-    return filtered;
-  }, [data, volumeRangeFilter, liquidityRangeFilter, endDateFilter]); // Added endDateFilter to dependencies
-
   const table = useReactTable({
-    data: processedData, // Use processedData here
+    data,
     columns,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(), 
+    getPaginationRowModel: getPaginationRowModel(),
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
     onColumnFiltersChange: setColumnFilters,
-    getFilteredRowModel: getFilteredRowModel(), 
-    onGlobalFilterChange: setGlobalFilter, 
+    getFilteredRowModel: getFilteredRowModel(),
+    onGlobalFilterChange: setGlobalFilter,
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
-    enableRowSelection: true, // Ensure row selection is enabled
+    enableRowSelection: true,
     state: {
       sorting,
       columnFilters,
-      globalFilter, 
+      globalFilter,
       columnVisibility,
       rowSelection,
     },
   })
 
-  // Effect to call onSelectionChange when selection changes
   React.useEffect(() => {
-    if (table && onSelectionChange) { // Add guard for table instance
+    if (table && onSelectionChange) {
       const selectedRowsData = table.getSelectedRowModel().rows.map(row => row.original);
       onSelectionChange(selectedRowsData);
     }
-    // table.getSelectedRowModel() might change reference, so include it if it causes issues.
-    // For now, rowSelection is the primary dependency indicating a change in selection state.
   }, [rowSelection, table, onSelectionChange]);
 
   const tableContainerStyles = "bg-white border-4 border-black shadow-[8px_8px_0px_0px_#000] rounded-lg p-1 dark:bg-gray-800 dark:border-black dark:shadow-[8px_8px_0px_0px_#000]"
@@ -143,7 +84,7 @@ export function MarketDataTable<TData extends FilterableTData, TValue>({
 
   return (
     <div className={tableContainerStyles}>
-      <div className="rounded-md border-2 border-black overflow-hidden dark:border-black"> 
+      <div className="rounded-md border-2 border-black overflow-hidden dark:border-black">
         <Table>
           <TableHeader className="bg-gray-200 dark:bg-gray-700">
             {table.getHeaderGroups().map((headerGroup) => (
