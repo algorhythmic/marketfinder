@@ -2,6 +2,20 @@ import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 
+export const getUnreadAlertCount = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return 0;
+
+    const unread = await ctx.db
+      .query("alerts")
+      .withIndex("by_unread", (q) => q.eq("userId", userId).eq("isRead", false))
+      .collect();
+    return unread.length;
+  },
+});
+
 export const getUserAlerts = query({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {

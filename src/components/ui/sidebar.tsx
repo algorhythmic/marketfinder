@@ -5,7 +5,7 @@ import { PanelLeft } from "lucide-react"
 
 import { cn } from "../../lib/utils"
 import { Button } from "./button"
-// import { Dialog, DialogContent, DialogOverlay, DialogTrigger as _DialogTrigger } from "./dialog" // TODO: Resolve Dialog component import/creation
+import { Dialog, DialogContent, DialogOverlay } from "./dialog"
 
 const SIDEBAR_COOKIE_NAME = "sidebar:state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -186,7 +186,7 @@ const Sidebar = React.forwardRef<
     },
     ref
   ) => {
-    const { isMobile, state, setOpen: _setOpen } = useSidebar(); // Context provides general state, not this specific instance's collapsible type. _setOpen is unused here since Dialog is commented out.
+    const { isMobile, state, setOpen } = useSidebar();
 
     // 1. Handle "none" collapsible type (always expanded on desktop, hidden on mobile)
     if (collapsible === "none") {
@@ -222,19 +222,9 @@ const Sidebar = React.forwardRef<
     // 2. Handle mobile-specific behaviors
     if (isMobile) {
       if (collapsible === "offcanvas") {
-        // Mobile "offcanvas" as an overlay using Dialog
-        // Mobile "offcanvas" as an overlay using Dialog
-        // TODO: This section will not work until Dialog components are correctly imported/created.
-        console.warn("Dialog components not found, mobile offcanvas sidebar will not work.");
-        return (
-          <div className="hidden">
-            Mobile offcanvas sidebar is currently disabled due to missing Dialog components.
-          </div>
-        );
-        /* Original Dialog-based code:
         return (
           <Dialog open={state === "expanded"} onOpenChange={setOpen}>
-            <DialogOverlay className="md:hidden" /> 
+            <DialogOverlay className="md:hidden" />
             <DialogContent
               side="left"
               className={cn(
@@ -255,7 +245,6 @@ const Sidebar = React.forwardRef<
             </DialogContent>
           </Dialog>
         );
-        */
       } else if (collapsible === "icon") {
         // Mobile "icon" collapsible: Renders INLINE, not as an overlay
         const widthClass = state === "expanded" ? "w-[var(--sidebar-mobile-expanded-inline-width)]" : "w-[var(--sidebar-width-icon)]";

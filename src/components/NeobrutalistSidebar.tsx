@@ -76,9 +76,7 @@ interface NeobrutalistSidebarProps {
 }
 
 export function NeobrutalistSidebar({ activeView, onViewChange, onMobileNavItemClick, className }: NeobrutalistSidebarProps) {
-  // TODO: Replace with actual Convex query for active alert count
-  // const activeAlertCount = useQuery(api.alerts.getActiveAlertCount) ?? 0;
-  const activeAlertCount = 2; // Placeholder for demonstration
+  const activeAlertCount = useQuery(api.users.getUnreadAlertCount) ?? 0;
   const user = useQuery(api.auth.loggedInUser)
   const { state, isMobile } = useSidebar(); // isMobile from context
   const isCollapsed = state === "collapsed"
