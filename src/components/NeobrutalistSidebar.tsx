@@ -4,11 +4,10 @@ import {
   Home,
   Search,
   Bell,
-  Users,
+  AlertTriangle,
   ChevronUp,
   User2,
-  Bot,
-  ChartColumnIncreasing, // Added new icon
+  ChartColumnIncreasing,
 } from "lucide-react"
 
 import {
@@ -44,22 +43,16 @@ const items = [
     view: "markets",
   },
   {
-    title: "Market Groups",
-    url: "#",
-    icon: Users,
-    view: "groups",
-  },
-  {
-    title: "Arbitrage",
+    title: "Trending",
     url: "#",
     icon: TrendingUp,
-    view: "arbitrage",
+    view: "topics",
   },
   {
-    title: "Automation",
+    title: "Anomalies",
     url: "#",
-    icon: Bot,
-    view: "automation",
+    icon: AlertTriangle,
+    view: "anomalies",
   },
   {
     title: "Alerts",
@@ -83,9 +76,7 @@ interface NeobrutalistSidebarProps {
 }
 
 export function NeobrutalistSidebar({ activeView, onViewChange, onMobileNavItemClick, className }: NeobrutalistSidebarProps) {
-  // TODO: Replace with actual Convex query for active alert count
-  // const activeAlertCount = useQuery(api.alerts.getActiveAlertCount) ?? 0;
-  const activeAlertCount = 2; // Placeholder for demonstration
+  const activeAlertCount = useQuery(api.users.getUnreadAlertCount) ?? 0;
   const user = useQuery(api.auth.loggedInUser)
   const { state, isMobile } = useSidebar(); // isMobile from context
   const isCollapsed = state === "collapsed"
