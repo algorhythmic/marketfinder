@@ -13,7 +13,11 @@ function formatTimeAgo(timestamp: number | null) {
   return `${days}d ago`;
 }
 
-export function DashboardOverview() {
+interface DashboardOverviewProps {
+  onViewChange: (view: string) => void;
+}
+
+export function DashboardOverview({ onViewChange }: DashboardOverviewProps) {
   const marketStats = useQuery(api.queries.getMarketStats);
   const anomalyStats = useQuery(api.queries.getAnomalyStats);
   const recentAnomalies = useQuery(api.queries.getActiveAnomalies, { limit: 5 });
@@ -36,21 +40,25 @@ export function DashboardOverview() {
       title: "Markets Tracked",
       value: marketStats?.totalMarkets ?? 0,
       icon: "🎯",
+      view: "markets",
     },
     {
       title: "Active Anomalies",
       value: anomalyStats?.activeCount ?? 0,
       icon: "⚠️",
+      view: "anomalies",
     },
     {
       title: "Avg Severity",
       value: anomalyStats ? anomalyStats.avgSeverity.toFixed(2) : "0.00",
       icon: "📊",
+      view: "anomalies",
     },
     {
       title: "Last Sync",
       value: formatTimeAgo(lastSync),
       icon: "🔄",
+      view: null,
     },
   ];
 
@@ -64,7 +72,11 @@ export function DashboardOverview() {
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         {stats.map((stat, index) => (
-          <div key={index} className="bg-white rounded-lg border-4 border-black p-4 md:p-6 shadow-[8px_8px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] hover:translate-x-[4px] hover:translate-y-[4px] transition-all dark:bg-gray-800 dark:border-black dark:shadow-[8px_8px_0px_0px_#000] dark:hover:shadow-[4px_4px_0px_0px_#000]">
+          <div
+            key={index}
+            className={`bg-white rounded-lg border-4 border-black p-4 md:p-6 shadow-[8px_8px_0px_0px_#000] hover:shadow-[4px_4px_0px_0px_#000] hover:translate-x-[4px] hover:translate-y-[4px] transition-all dark:bg-gray-800 dark:border-black dark:shadow-[8px_8px_0px_0px_#000] dark:hover:shadow-[4px_4px_0px_0px_#000] ${stat.view ? "cursor-pointer" : ""}`}
+            onClick={stat.view ? () => onViewChange(stat.view!) : undefined}
+          >
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-bold text-gray-600 uppercase tracking-wider dark:text-gray-400">{stat.title}</p>
@@ -82,9 +94,17 @@ export function DashboardOverview() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Anomalies */}
         <div className="bg-white rounded-lg border-4 border-black p-6 shadow-[8px_8px_0px_0px_#000] dark:bg-gray-800 dark:border-black dark:shadow-[8px_8px_0px_0px_#000]">
-          <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 dark:text-white">
-            ⚠️ <span>Recent Anomalies</span>
-          </h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2 dark:text-white">
+              ⚠️ <span>Recent Anomalies</span>
+            </h3>
+            <button
+              onClick={() => onViewChange("anomalies")}
+              className="text-sm font-bold text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+            >
+              View all →
+            </button>
+          </div>
           {recentAnomalies === undefined ? (
             <div className="text-center py-8">
               <p className="text-gray-500 font-medium dark:text-gray-400">Loading...</p>
@@ -92,7 +112,11 @@ export function DashboardOverview() {
           ) : recentAnomalies.length > 0 ? (
             <div className="space-y-3">
               {recentAnomalies.map((anomaly) => (
-                <div key={anomaly._id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border-2 border-black shadow-[4px_4px_0px_0px_#000] dark:bg-gray-700 dark:border-black dark:shadow-[4px_4px_0px_0px_#000]">
+                <div
+                  key={anomaly._id}
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border-2 border-black shadow-[4px_4px_0px_0px_#000] dark:bg-gray-700 dark:border-black dark:shadow-[4px_4px_0px_0px_#000] cursor-pointer hover:bg-yellow-50 hover:shadow-[2px_2px_0px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all dark:hover:bg-gray-600"
+                  onClick={() => onViewChange("anomalies")}
+                >
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-gray-900 dark:text-white truncate">{anomaly.clusterName}</p>
                     <p className="text-sm text-gray-600 font-medium dark:text-gray-400 truncate">
@@ -121,9 +145,17 @@ export function DashboardOverview() {
 
         {/* Trending Topics */}
         <div className="bg-white rounded-lg border-4 border-black p-6 shadow-[8px_8px_0px_0px_#000] dark:bg-gray-800 dark:border-black dark:shadow-[8px_8px_0px_0px_#000]">
-          <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2 dark:text-white">
-            🔥 <span>Trending Topics</span>
-          </h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2 dark:text-white">
+              🔥 <span>Trending Topics</span>
+            </h3>
+            <button
+              onClick={() => onViewChange("topics")}
+              className="text-sm font-bold text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+            >
+              View all →
+            </button>
+          </div>
           {trendingTopics === undefined ? (
             <div className="text-center py-8">
               <p className="text-gray-500 font-medium dark:text-gray-400">Loading...</p>
@@ -131,7 +163,11 @@ export function DashboardOverview() {
           ) : trendingTopics.length > 0 ? (
             <div className="space-y-3">
               {trendingTopics.map((topic, index) => (
-                <div key={topic._id} className="flex items-start space-x-3 p-3 bg-gray-50 rounded border-2 border-black dark:bg-gray-700 dark:border-black">
+                <div
+                  key={topic._id}
+                  className="flex items-start space-x-3 p-3 bg-gray-50 rounded border-2 border-black dark:bg-gray-700 dark:border-black cursor-pointer hover:bg-yellow-50 hover:shadow-[2px_2px_0px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] transition-all dark:hover:bg-gray-600"
+                  onClick={() => onViewChange("topics")}
+                >
                   <span className="text-sm font-bold text-gray-700 mt-1 bg-yellow-300 px-2 py-1 rounded border border-black dark:text-gray-900 dark:bg-yellow-400 dark:border-black">#{index + 1}</span>
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-gray-900 truncate dark:text-white">{topic.name}</p>

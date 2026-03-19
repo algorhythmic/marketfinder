@@ -25,7 +25,7 @@ export function Dashboard() {
   const renderView = () => {
     switch (activeView) {
       case "dashboard":
-        return <DashboardOverview />
+        return <DashboardOverview onViewChange={setActiveView} />
       case "markets":
         return <MarketsView />
       case "topics":
