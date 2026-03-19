@@ -1,3 +1,15 @@
+# MarketFinder (Archived)
+
+> **This project has been merged into [ProjectNexus](https://github.com/algorhythmic/projectnexus).**
+> The webapp source code is now at [`webapp/`](https://github.com/algorhythmic/projectnexus/tree/main/webapp) in the monorepo.
+> The Convex backend is at [`convex/`](https://github.com/algorhythmic/projectnexus/tree/main/convex).
+>
+> This repository is archived for historical reference. No further updates will be made here.
+
+---
+
+*Original README below for reference:*
+
 # MarketFinder
 
 A read-only presentation layer for prediction market intelligence, powered by data from [ProjectNexus](https://github.com/algorhythmic/projectnexus).
