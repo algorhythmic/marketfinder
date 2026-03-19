@@ -23,6 +23,7 @@ export const upsertMarkets = internalMutation({
         platform: v.string(),
         externalId: v.string(),
         title: v.string(),
+        eventTitle: v.optional(v.string()),
         category: v.string(),
         isActive: v.boolean(),
         lastPrice: v.optional(v.union(v.number(), v.null())),
@@ -131,6 +132,31 @@ export const upsertTrendingTopics = internalMutation({
       await ctx.db.insert("trendingTopics", topic);
     }
     return { inserted: topics.length };
+  },
+});
+
+// ----------------------------------------------------------------
+// Stale Market Cleanup — removes markets no longer in the valid set
+// ----------------------------------------------------------------
+
+export const cleanupStaleMarkets = internalMutation({
+  args: {
+    validMarketIds: v.array(v.number()),
+    batchSize: v.optional(v.number()),
+  },
+  handler: async (ctx, { validMarketIds, batchSize }) => {
+    const limit = batchSize ?? 4000;
+    const validSet = new Set(validMarketIds);
+    const docs = await ctx.db.query("nexusMarkets").take(limit);
+
+    let deleted = 0;
+    for (const doc of docs) {
+      if (!validSet.has(doc.marketId)) {
+        await ctx.db.delete(doc._id);
+        deleted++;
+      }
+    }
+    return { deleted, scanned: docs.length };
   },
 });
 

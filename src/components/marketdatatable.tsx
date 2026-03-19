@@ -32,6 +32,7 @@ interface DataTableProps<TData, TValue> {
   data: TData[]
   externalGlobalFilter?: string
   onSelectionChange?: (selectedRows: TData[]) => void
+  onRowClick?: (row: TData) => void
   resetSelectionTrigger?: number
   renderSelectionToolbar?: (selectedRows: TData[], clearSelection: () => void) => React.ReactNode
   renderCard?: (item: TData, isSelected: boolean, toggleSelected: (value: boolean) => void) => React.ReactNode
@@ -43,6 +44,7 @@ export function MarketDataTable<TData extends { _id: string }, TValue>({
   data,
   externalGlobalFilter,
   onSelectionChange,
+  onRowClick,
   resetSelectionTrigger,
   renderSelectionToolbar,
   renderCard,
@@ -200,7 +202,16 @@ export function MarketDataTable<TData extends { _id: string }, TValue>({
                   <TableRow
                     key={row.id}
                     data-state={row.getIsSelected() && "selected"}
-                    className="border-b border-gray-300 dark:border-gray-700 hover:bg-yellow-200 dark:hover:bg-yellow-500/30"
+                    className={`group border-b border-gray-300 dark:border-gray-700 ${
+                      (row.original as Record<string, unknown>)._isChild
+                        ? "bg-blue-50/50 dark:bg-blue-950/20 hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                        : "hover:bg-yellow-200 dark:hover:bg-yellow-500/30"
+                    } ${
+                      ((row.original as Record<string, unknown>)._groupSize as number ?? 0) > 1
+                        ? "cursor-pointer bg-gray-50 dark:bg-gray-700/50"
+                        : ""
+                    }`}
+                    onClick={() => onRowClick?.(row.original)}
                   >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id} className="px-4 py-3 border-r border-gray-200 last:border-r-0 dark:border-gray-600">
