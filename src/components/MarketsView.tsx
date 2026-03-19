@@ -4,6 +4,10 @@ import { useState } from "react";
 import { Doc } from "../../convex/_generated/dataModel";
 import { MarketDataTable } from "./marketdatatable";
 import { columns } from "./markettablecolumns";
+import { MarketComparisonDialog } from "./MarketComparisonDialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
+import { GitCompareArrows, X } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -18,6 +22,8 @@ import { useDebounce } from "@/hooks/use-debounce";
 export function MarketsView() {
   const [selectedPlatform, setSelectedPlatform] = useState<string | undefined>(undefined);
   const [searchTerm, setSearchTerm] = useState("");
+  const [comparisonOpen, setComparisonOpen] = useState(false);
+  const [selectedMarkets, setSelectedMarkets] = useState<Doc<"nexusMarkets">[]>([]);
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -84,6 +90,77 @@ export function MarketsView() {
         <MarketDataTable
           columns={columns}
           data={marketData}
+          tabletHiddenColumns={["lastPrice", "category", "syncedAt", "actions"]}
+          renderCard={(market, isSelected, toggleSelected) => (
+            <div
+              className={`border-2 border-black rounded-lg p-4 shadow-[4px_4px_0px_0px_#000] transition-colors ${
+                isSelected
+                  ? "bg-yellow-100 dark:bg-yellow-900/30"
+                  : "bg-white dark:bg-gray-700"
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  checked={isSelected}
+                  onCheckedChange={toggleSelected}
+                  aria-label="Select market"
+                  className="border-black shadow-[2px_2px_0px_0px_#000] mt-0.5"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-gray-900 dark:text-white text-sm line-clamp-2 mb-2">
+                    {market.title}
+                  </p>
+                  <div className="flex items-center gap-2 flex-wrap mb-2">
+                    <span className={`px-2 py-0.5 rounded border border-black text-xs font-bold ${
+                      market.platform === "kalshi"
+                        ? "bg-blue-300 text-blue-800 dark:bg-blue-700 dark:text-blue-200"
+                        : "bg-green-300 text-green-800 dark:bg-green-700 dark:text-green-200"
+                    }`}>
+                      {market.platform.charAt(0).toUpperCase() + market.platform.slice(1)}
+                    </span>
+                    <span className="px-2 py-0.5 rounded border border-black text-xs font-bold bg-gray-200 text-gray-700 dark:bg-gray-600 dark:text-gray-300">
+                      {market.category}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-lg font-bold text-gray-900 dark:text-white">
+                      {market.lastPrice != null ? `${(market.lastPrice * 100).toFixed(1)}%` : "N/A"}
+                    </span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                      {new Date(market.syncedAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          renderSelectionToolbar={(selectedRows, clearSelection) => (
+            <div className="flex items-center justify-between bg-yellow-300 border-2 border-black rounded-lg px-4 py-3 shadow-[4px_4px_0px_0px_#000]">
+              <div className="flex items-center gap-3">
+                <span className="font-bold text-black text-sm">
+                  {selectedRows.length} market{selectedRows.length !== 1 ? "s" : ""} selected
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearSelection}
+                  className="h-7 px-2 bg-white hover:bg-gray-100 border-2 border-black shadow-[2px_2px_0px_0px_#000] text-black font-bold text-xs"
+                >
+                  <X className="h-3 w-3 mr-1" />
+                  Clear
+                </Button>
+              </div>
+              <Button
+                size="sm"
+                onClick={() => setComparisonOpen(true)}
+                className="h-8 bg-black text-white hover:bg-gray-800 border-2 border-black shadow-[2px_2px_0px_0px_#000] font-bold text-xs"
+              >
+                <GitCompareArrows className="h-4 w-4 mr-1" />
+                Compare ({selectedRows.length})
+              </Button>
+            </div>
+          )}
+          onSelectionChange={setSelectedMarkets}
         />
       )}
 
@@ -96,6 +173,12 @@ export function MarketsView() {
           </div>
         </div>
       )}
+
+      <MarketComparisonDialog
+        markets={selectedMarkets}
+        open={comparisonOpen}
+        onOpenChange={setComparisonOpen}
+      />
     </div>
   );
 }
